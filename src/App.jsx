@@ -6,6 +6,7 @@ import Tile from "./Tile.jsx";
 import mockTile from "./assets/mocktile.png";
 import { mock1 } from "./constants/mock.js";
 import { latLonATile } from "./utils/osm.js";
+import Examen from "./Examen.jsx";
 
 function App() {
   const [latitud, setLatitud] = useState(CONFIG.default_lat);
@@ -14,6 +15,8 @@ function App() {
   const [tile_src, setTile_src] = useState(null);
   const [descargarTile, setDescargarTile] = useState(false);
   const [error, setError] = useState(null);
+  const [text, setText] = useState("");
+  const [mostrarExamen, setMostrarExamen] = useState(false);
 
   async function buscar() {
     const valores_validos = validar(latitud, longitud);
@@ -68,6 +71,21 @@ function App() {
     }
   }
 
+  const [urlImg, setUrlImg] = useState(null);
+  async function getImagen() {
+    try {
+      const encodedText = encodeURIComponent(text);
+      const url = `https://dummyjson.com/image/400x200/008080/ffffff?text=${encodedText}`;
+      const response = await fetch(url);
+
+      const blob = await response.blob();
+      setUrlImg(URL.createObjectURL(blob));
+    } catch (error) {
+      console.log(error);
+    }
+    setMostrarExamen(!mostrarExamen);
+  }
+
   return (
     <>
       <h2 id="titulo">El tiempo</h2>
@@ -82,6 +100,12 @@ function App() {
         id="longitud"
         value={longitud}
         onChange={(e) => setLongitud(e.target.value)}
+      />
+      <input
+        type="text"
+        id="texto"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
       />
 
       <label>
@@ -98,10 +122,22 @@ function App() {
         Buscar
       </button>
 
+      <button onClick={getImagen}>
+        {mostrarExamen ? "Ocultar Examen" : "Mostrar Examen"}
+      </button>
+
       {error && <div id="error">{error}</div>}
 
       {tile_src && <Tile src={tile_src} />}
       {datos && <Resultados numitems={CONFIG.num_items_show} datos={datos} />}
+      {mostrarExamen && (
+        <Examen
+          latitud={latitud}
+          longitud={longitud}
+          text={text}
+          urlImg={urlImg}
+        />
+      )}
     </>
   );
 
